@@ -18,6 +18,9 @@ $drinks = $db->query('SELECT * FROM drinks ORDER BY name')->fetchAll();
                         <h5 class="card-title"><?= htmlspecialchars($drink['name']) ?></h5>
                         <p class="card-text"><?= htmlspecialchars($drink['description']) ?></p>
                         <p class="fw-bold">&pound;<?= number_format ($drink['price'], 2) ?></p>
+                        <?php if ($drink['stock'] == 0): ?>
+                        <span class="badge text-bg-secondary mb-2">Sold out</span>
+                        <?php endif; ?>
                         <a href="drink.php?id=<?= (int) $drink['id'] ?>" class="btn btn-primary">View</a>
                     </div>
                 </div>
