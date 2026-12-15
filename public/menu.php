@@ -3,12 +3,33 @@
 <?php
 require __DIR__ . '/../src/db.php';
 $db = getDb();
-$drinks = $db->query('SELECT * FROM drinks ORDER BY name')->fetchAll();
+
+$q = trim($_GET['q'] ?? '');
+if ($q !== '') {
+    $stmt = $db->prepare('SELECT * FROM drinks WHERE name LIKE ? ORDER BY name');
+    $stmt->execute(['%' . $q . '%']);
+} else {
+    $stmt = $db->query('SELECT * FROM drinks ORDER BY name');
+}
+$drinks = $stmt->fetchAll();
 ?>
 
 <div class="container my-4">
     <h1>Today's menu</h1>
     <p>Fresh coffee and tea, made to order.</p>
+
+    <form method="get" action="menu.php" class="row g-2 mb-4">
+        <div class="col-sm-8">
+            <input type="text" class="form-control" name="q" placeholder="Search drinks"
+                value="<?= htmlspecialchars($q) ?>">
+        </div>
+        <div class="col-sm-4">
+            <button type="submit" class=btn btn-primary">Search</button>
+        </div>
+    </form>
+    <?php if (count($drinks) === 0): ?>
+    <div class="alert alert-warning">No drinks match &ldquo;<?= htmlspecialchars($q) ?>&rdquo;.</div>
+    <?php endif; ?>
 
     <div class="row">
         <?php foreach ($drinks as $drink) : ?>
